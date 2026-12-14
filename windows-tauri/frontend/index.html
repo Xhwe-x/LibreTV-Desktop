@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LibreTV Desktop</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b101a;
+      --card: #121926;
+      --line: rgba(148, 163, 184, 0.16);
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.12), transparent 55%), var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      overflow: hidden;
+    }
+    .box {
+      width: min(420px, calc(100vw - 40px));
+      padding: 32px 28px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+    .logo {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.28);
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .loading {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .error-box {
+      display: none;
+      margin-top: 20px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.25);
+    }
+    .error-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+      margin-bottom: 4px;
+    }
+    .error-msg {
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.55;
+      word-break: break-word;
+      user-select: text;
+    }
+    .actions {
+      display: none;
+      margin-top: 18px;
+      gap: 10px;
+      justify-content: center;
+    }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #04131f;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(148, 163, 184, 0.22); }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <div class="logo" aria-hidden="true">L</div>
+    <h1>LibreTV Desktop</h1>
+    <p class="sub">本地聚合点播与直播桌面端</p>
+
+    <div id="loadingRow" class="loading">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="statusText">正在启动本地服务…</span>
+    </div>
+
+    <div id="errorBox" class="error-box" role="alert">
+      <div class="error-title">启动失败</div>
+      <div id="errorMsg" class="error-msg"></div>
+    </div>
+
+    <div id="actions" class="actions">
+      <button id="retryBtn" class="btn-primary" type="button">重试启动</button>
+      <button id="exitBtn" class="btn-ghost" type="button">退出程序</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var loadingRow = document.getElementById('loadingRow');
+      var statusText = document.getElementById('statusText');
+      var errorBox = document.getElementById('errorBox');
+      var errorMsg = document.getElementById('errorMsg');
+      var actions = document.getElementById('actions');
+      var retryBtn = document.getElementById('retryBtn');
+      var exitBtn = document.getElementById('exitBtn');
+
+      function invoke(cmd) {
+        var t = window.__TAURI_INTERNALS__;
+        if (t && typeof t.invoke === 'function') {
+          return t.invoke(cmd);
+        }
+        return Promise.resolve();
+      }
+
+      window.__setStartupStatus = function (msg) {
+        statusText.textContent = msg || '正在启动本地服务…';
+        loadingRow.style.display = 'flex';
+        errorBox.style.display = 'none';
+        actions.style.display = 'none';
+        retryBtn.disabled = false;
+      };
+
+      window.__setStartupError = function (msg) {
+        loadingRow.style.display = 'none';
+        errorMsg.textContent = msg || '本地服务未能正常启动，请检查 48627 端口占用后重试。';
+        errorBox.style.display = 'block';
+        actions.style.display = 'flex';
+        retryBtn.disabled = false;
+      };
+
+      retryBtn.addEventListener('click', function () {
+        retryBtn.disabled = true;
+        window.__setStartupStatus('正在重新启动本地服务…');
+        invoke('desktop_retry_startup');
+      });
+
+      exitBtn.addEventListener('click', function () {
+        invoke('desktop_exit_app');
+      });
+
+      // 兜底：若启动报错发生在 WebView 初始化完成之前（如端口已被占用），主动拉取错误状态
+      if (window.__PENDING_STARTUP_ERROR) {
+        window.__setStartupError(window.__PENDING_STARTUP_ERROR);
+      } else {
+        Promise.resolve(invoke('desktop_get_startup_error')).then(function (err) {
+          if (typeof err === 'string' && err) {
+            window.__setStartupError(err);
+          }
+        }).catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

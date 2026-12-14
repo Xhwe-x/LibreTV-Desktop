@@ -1,0 +1,10 @@
+{
+  "identifier": "default",
+  "description": "Allow the local startup page and loopback LibreTV server to invoke desktop shell commands.",
+  "local": true,
+  "remote": {
+    "urls": ["http://127.0.0.1:48627/*"]
+  },
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

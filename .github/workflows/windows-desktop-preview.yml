@@ -1,0 +1,39 @@
+name: Windows Tauri desktop preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - name: Prepare official LibreTV and Node sidecar
+        shell: pwsh
+        run: ./windows-tauri/stage.ps1
+      - name: Smoke-test API, static files and sidecar lifecycle
+        shell: pwsh
+        run: node ./windows-tauri/smoke-sidecar.cjs ./windows-tauri/src-tauri/payload
+      - name: Build Tauri NSIS installer
+        shell: pwsh
+        working-directory: windows-tauri
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          npx --yes @tauri-apps/cli@2.11.4 build --target x86_64-pc-windows-msvc
+      - name: Create installer hashes
+        shell: pwsh
+        run: |
+          $out = 'windows-tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis'
+          $exe = Get-ChildItem "$out/*.exe"
+          if (!$exe) { throw 'No NSIS installers were built.' }
+          $exe | ForEach-Object { "$((Get-FileHash $_.FullName).Hash.ToLower()) *$($_.Name)" } |
+            Set-Content -Encoding utf8NoBOM "$out/SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LibreTV-Desktop-Windows-x64-preview
+          path: windows-tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*
+          if-no-files-found: error
