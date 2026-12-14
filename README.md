@@ -1,17 +1,40 @@
-# LibreTV
+<div align="center">
 
-LibreTV Next.js 迁移版：免费在线视频聚合搜索与观看平台。基于 Next.js 15（App Router）+ TypeScript + Tailwind CSS，播放内核为 ArtPlayer + hls.js，支持亮暗双主题。
+# LibreTV Desktop
 
-> 🏠 **官网**：[LibreTV 官网](https://libretv.is-an.org/)
->
-> 🌐 **演示站**：[tv.bagiinlink.eu.org](https://tv.bagiinlink.eu.org)（访问密码：`libretv`）
->
-> 📖 **完整文档**：[文档首页](https://libretv.is-an.org/wiki/) · [架构](https://libretv.is-an.org/wiki/Architecture.html) · [部署](https://libretv.is-an.org/wiki/Deployment.html) · [配置](https://libretv.is-an.org/wiki/Configuration.html) · [数据源](https://libretv.is-an.org/wiki/Data-Sources.html) · [直播 / IPTV](https://libretv.is-an.org/wiki/Live-IPTV.html) · [首页推荐](https://libretv.is-an.org/wiki/Recommendations.html) · [播放器](https://libretv.is-an.org/wiki/Player.html) · [代理与安全](https://libretv.is-an.org/wiki/Proxy-Security.html) · [FAQ](https://libretv.is-an.org/wiki/FAQ.html)
->
+**为 Windows 封装的 LibreTV 桌面应用**
 
-<p align="center">
- <a href="https://trendshift.io/repositories/26551?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-26551" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/26551" alt="LibreSpark%2FLibreTV | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/26551?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-26551" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/26551/weekly?language=JavaScript" alt="LibreSpark%2FLibreTV | Trendshift" width="250" height="55"/></a>
-</p>
+把点播搜索、直播节目单、续播和片源管理放进一个桌面窗口。
+
+[功能概览](#桌面版功能) · [预览状态](#预览状态) · [Windows 构建](windows-tauri/README.md) · [上游项目](https://github.com/LibreSpark/LibreTV)
+
+</div>
+
+> 这是基于 [LibreSpark/LibreTV](https://github.com/LibreSpark/LibreTV) 的非官方 Windows 封装。桌面构建默认不预置点播或直播源；请自行添加有权使用的来源。
+
+## 桌面版功能
+
+| 场景 | 功能 |
+| --- | --- |
+| 找片与续播 | 多源结果聚合、分集进度、观看历史、换源时续播。 |
+| 电视直播 | M3U 频道分组、XMLTV 节目单、换台与节目进度。 |
+| 窗口与播放 | 系统托盘、关闭行为设置、置顶小窗、快捷键速查。 |
+| 管理与迁移 | 播放源管理、下载队列、配置和历史导入导出。 |
+
+## 预览状态
+
+| 项目 | 当前结果 |
+| --- | --- |
+| Web 验证 | TypeScript、ESLint、Next.js standalone 构建通过；离线单测 688 项通过，1 项公网用例跳过。 |
+| 本地进程 | Node sidecar 的启动、鉴权、页面与静态资源访问、关闭及端口释放已通过冒烟验证。 |
+| Windows 安装包 | 尚未产出或验收 NSIS 安装包。下文的上游 Web 下载与部署入口不适用于 Windows 桌面包。 |
+| 已知限制 | 退出原生全屏后，播放器控制栏仍可能局部遮住设置、历史或下载弹窗，需修复后复验。 |
+
+从源码构建 Windows x64 预览，请参阅 [构建与验收说明](windows-tauri/README.md)。仓库沿用 [AGPL-3.0 许可证](LICENSE)，上游 Web 架构、部署和使用资料见下文及 [LibreTV 文档](https://libretv.is-an.org/wiki/)。
+
+## 上游 Web 说明
+
+以下说明保留 LibreTV 的 Web 功能和部署资料。其中容器镜像、Web 预构建包和发布流程指上游，并非本仓库的桌面预览产物。
 
 ## 核心特性
 
