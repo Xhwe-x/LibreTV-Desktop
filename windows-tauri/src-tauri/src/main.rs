@@ -408,8 +408,8 @@ fn start_server(app: &tauri::AppHandle) -> Result<Cookie<'static>, AnyError> {
     let mut child = cmd.spawn().map_err(|e| format!("无法启动本地 Node 服务：{e}"))?;
     let reader = child.stdout.take().ok_or("读取本地服务输出失败。")?;
     {
-        let mut guard = app
-            .state::<DesktopState>()
+        let desktop = app.state::<DesktopState>();
+        let mut guard = desktop
             .0
             .lock()
             .map_err(|_| "本地服务状态不可用。")?;
@@ -464,7 +464,8 @@ fn start_server(app: &tauri::AppHandle) -> Result<Cookie<'static>, AnyError> {
 
 fn launch_sidecar(handle: tauri::AppHandle) -> bool {
     {
-        let Ok(mut state) = handle.state::<DesktopState>().0.lock() else {
+        let desktop = handle.state::<DesktopState>();
+        let Ok(mut state) = desktop.0.lock() else {
             return false;
         };
         if state.starting {
@@ -569,8 +570,8 @@ fn desktop_set_prefs(
 ) -> Result<serde_json::Value, String> {
     // 先在内存副本上构造新偏好并落盘，写盘失败时绝不污染内存状态、如实向前端返回错误
     let candidate = {
-        let state = app
-            .state::<DesktopState>()
+        let desktop = app.state::<DesktopState>();
+        let state = desktop
             .0
             .lock()
             .map_err(|_| "桌面状态不可用".to_string())?;

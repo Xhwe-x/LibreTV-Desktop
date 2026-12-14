@@ -214,6 +214,8 @@ body {
 /* ArtPlayer 网页全屏层级强收敛在 z-45：高于 z-40 顶栏，低于 z-50 应用弹窗/抽屉与 z-60 Toast
  * （ArtPlayer 运行时动态注入的 <style> 顺序晚于 globals.css，故需更高优先级 + !important） */
 :root .art-video-player {
+  /* Keep native player controls below app dialogs in normal and web-fullscreen mode. */
+  isolation: isolate;
   --art-fullscreen-web-index: 45 !important;
 }
 :root .art-video-player.art-fullscreen-web {
