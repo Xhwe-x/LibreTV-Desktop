@@ -2,6 +2,8 @@
 
 # LibreTV Desktop
 
+项目维护：[Xhwe-x](https://github.com/Xhwe-x)
+
 **为 Windows 封装的 LibreTV 桌面应用**
 
 把点播搜索、直播节目单、续播和片源管理放进一个桌面窗口。
